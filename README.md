@@ -2,6 +2,8 @@
 
 Snapshot and rollback tools for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) agents. Let the agent checkpoint your workspace before it edits, and undo the whole change if it goes wrong.
 
+[![Test](https://github.com/cfg666666/dsh-workspace-snapshot/actions/workflows/test.yml/badge.svg)](https://github.com/cfg666666/dsh-workspace-snapshot/actions/workflows/test.yml)
+
 [中文](README.zh.md)
 
 ## Why
