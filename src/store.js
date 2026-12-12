@@ -124,6 +124,16 @@ export async function ensureStore(workspace) {
     // object packs stay small and predictable.
     await git(root, gitDir, ['config', 'gc.auto', '0'])
   }
+  // Applied on every call, not only at creation: a repository made by an older
+  // version keeps its surreptitious CRLF rewriting unless these are re-asserted.
+  //
+  // Capture and restore exact bytes. With autocrlf on (the Windows default) a
+  // restored file comes back with CRLF endings even though the snapshot recorded
+  // LF, silently rewriting every text file a rollback touches.
+  await git(root, gitDir, ['config', 'core.autocrlf', 'false'])
+  await git(root, gitDir, ['config', 'core.safecrlf', 'false'])
+  // Record symlinks as links instead of following them to their targets.
+  await git(root, gitDir, ['config', 'core.symlinks', 'true'])
   return { root, gitDir }
 }
 
