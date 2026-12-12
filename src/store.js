@@ -14,7 +14,7 @@
 
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, rm, rmdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 /**
@@ -365,13 +365,16 @@ export async function restore(workspace, id) {
     await rm(join(root, path), { force: true }).catch(() => undefined)
   }
   // Then drop any directory left empty by those deletions, deepest first.
+  // `rm` refuses directories unless `recursive` is set, and a recursive delete
+  // here would remove files a snapshot still contains, so use `rmdir`, which
+  // only succeeds on an empty directory.
   const dirs = new Set()
   for (const path of removed) {
     const parts = path.split('/')
     for (let i = 1; i < parts.length; i += 1) dirs.add(parts.slice(0, i).join('/'))
   }
   for (const dir of [...dirs].sort((a, b) => b.length - a.length)) {
-    await rm(join(root, dir), { force: true, recursive: false }).catch(() => undefined)
+    await rmdir(join(root, dir)).catch(() => undefined)
   }
 
   // Clear the snapshot index so the next capture re-reads the working tree.
