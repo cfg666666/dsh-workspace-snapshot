@@ -1,0 +1,6 @@
+- insert:
+    - id: workspace-snapshot
+      name: dsh-workspace-snapshot
+      config:
+        autoSnapshot: true
+        maxSnapshots: 100

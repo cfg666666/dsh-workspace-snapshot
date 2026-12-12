@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace snapshots",
+    "description": "Lets the agent capture the workspace before editing and roll back to an earlier snapshot when a change goes wrong.",
+    "detail": "docs/DETAIL.md"
+  }
+}
