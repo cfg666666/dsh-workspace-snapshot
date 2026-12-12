@@ -83,6 +83,31 @@ function git(workspace, gitDir, args, extraEnv = {}) {
 }
 
 /**
+ * Run `git init --bare` in a directory.
+ *
+ * This cannot go through {@link git}: `--work-tree` alongside `--git-dir` is
+ * rejected for `init`, so the bare repository is created with a plain call.
+ * @param {string} dir - directory to initialize.
+ * @returns {Promise<void>} when the repository exists.
+ */
+function gitInitBare(dir) {
+  return new Promise((resolvePromise, reject) => {
+    execFile(
+      'git',
+      ['init', '--bare', '--quiet'],
+      { cwd: dir, timeout: GIT_TIMEOUT, windowsHide: true },
+      (error, _stdout, stderr) => {
+        if (error) {
+          reject(new GitError('git init failed', String(stderr || error.message).trim()))
+          return
+        }
+        resolvePromise()
+      },
+    )
+  })
+}
+
+/**
  * Locate the snapshot repository for a workspace, creating it on first use.
  * @param {string} workspace - absolute workspace root.
  * @returns {Promise<{ root: string, gitDir: string }>} the repository paths.
@@ -94,7 +119,7 @@ export async function ensureStore(workspace) {
     await mkdir(gitDir, { recursive: true })
     // A bare repository: no working tree of its own, so a stray `git status`
     // inside it never reports the user's files.
-    await git(root, gitDir, ['init', '--bare', '--quiet'])
+    await gitInitBare(gitDir)
     // Snapshot commits carry their own identity and dates; disable auto-gc so
     // object packs stay small and predictable.
     await git(root, gitDir, ['config', 'gc.auto', '0'])
