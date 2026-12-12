@@ -1,0 +1,68 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Show environment
+        shell: bash
+        run: |
+          git --version
+          node --version
+          node --check index.js
+          node --check src/store.js
+          node --check test/run.js
+
+      - name: Run store tests
+        shell: bash
+        run: |
+          work=$(mktemp -d)
+          node test/run.js "$work"
+
+      - name: Run shell logic tests
+        shell: bash
+        run: |
+          work=$(mktemp -d)
+          bash test/logic.sh "$work"
+
+      - name: Validate manifest and locale files
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (!pkg.dsh || !pkg.dsh.bundle || !pkg.dsh.bundle.patch) {
+              throw new Error("package.json is missing dsh.bundle.patch");
+            }
+            if (!fs.existsSync(pkg.dsh.bundle.patch)) {
+              throw new Error("patch file not found: " + pkg.dsh.bundle.patch);
+            }
+            for (const f of fs.readdirSync("locale")) {
+              const parsed = JSON.parse(fs.readFileSync("locale/" + f, "utf8"));
+              if (!parsed.meta || !parsed.meta.title || !parsed.meta.description) {
+                throw new Error("locale/" + f + " is missing meta.title or meta.description");
+              }
+            }
+            if (!fs.existsSync("icon.svg")) throw new Error("icon.svg is missing");
+            console.log("manifest and locales OK");
+          '
