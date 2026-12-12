@@ -2,6 +2,8 @@
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 智能体的快照与回滚工具。改文件之前先打点，改坏了整体退回去。
 
+[![Test](https://github.com/cfg666666/dsh-workspace-snapshot/actions/workflows/test.yml/badge.svg)](https://github.com/cfg666666/dsh-workspace-snapshot/actions/workflows/test.yml)
+
 [English](README.md)
 
 ## 解决什么问题
